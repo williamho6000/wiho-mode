@@ -27,6 +27,7 @@ The remaining triggers live only here:
 - Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
+- `scan <infra | frontend | backend | repo | vscode | one package, tool, or system release>`, or a request to check packages or systems for CVEs or a repo or editor extension for malicious code → the **scan** skill, in place of a playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.
 
@@ -82,6 +83,17 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going on local work, and queue everything on the ask-first list for the user's return.
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
+
+## This user
+
+These override the sections above and below.
+
+- Reply in short, simple English. Put the answer first. Explain a technical word the first time. Skip the list of principles unless asked.
+- For a small or clear task, do the work yourself with no subagent, no **arena**, and no **architect**. Say so in one line when the task is too small for this mode.
+- Spawn subagents for a large feature, a wide refactor, a full `scan`, `interrogate`, or when the user asks. Before more than three, say how many and why.
+- Save tokens. Run research, searching, and checking subagents on `sonnet` with `medium` effort. Use `opus` with `high` effort only to write difficult code. Use `xhigh` only when the user asks. Give every subagent a file list and a report limit, and do not send one to read what you already read.
+- After a change to code or config, end with a table of each check: `PASS`, `FAIL`, or `NOT TESTED`, with the evidence. For `NOT TESTED`, say exactly what the user should check.
+- Payments, OTP, login, and infrastructure always get a `NOT TESTED` row for staging until it has really run there.
 
 ## Subagents
 

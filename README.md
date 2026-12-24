@@ -33,10 +33,26 @@ It picks one of 22 playbooks, such as bug fix, feature, refactoring, or investig
 
 Many playbooks start subagents, which use extra tokens. Add "no subagents" for smaller tasks.
 
+## Scan
+
+`/wiho-mode scan <target>` looks for known vulnerabilities (CVEs), outdated versions, and malicious code, and says whether the newest version really fixes each problem. It changes nothing.
+
+| Target | Checks |
+| --- | --- |
+| `infra` | Everything installed on this machine |
+| `frontend`, `backend` | The packages in the project's lockfile |
+| `repo [folder, zip, or GitHub link]` | Malicious code and packages in a repo, such as an interview take-home test |
+| `vscode [name]` | Installed editor extensions |
+| `dompurify`, `ubuntu 26` | One package, tool, or system release |
+
+It needs Python 3. `infra` starts three subagents. It sends public package names and versions to public databases such as OSV, npm, and the VS Code Marketplace. A scan can miss well-hidden malware, so a clean result is not a guarantee.
+
 ## Differences from pstack
 
 - Asks before it commits, pushes, merges, opens or comments on a PR, deploys, deletes data, sends messages, or updates tickets. This is an instruction to the model, not a technical lock, so keep Claude Code's permission prompts on.
 - Runs as one personal skill instead of a plugin.
+- Adds the `scan` skill.
+- Has a "This user" section in `skills/wiho-mode/SKILL.md` with the owner's own preferences. Change it to suit you.
 - Leaves out the PR watcher script and these skills: `statechart`, `make-bot-ui`, `setup-pstack`, `poteto-help`, `ketchup-video`, `automate-me`, `create-formal-verification-skill`, and `maintain-formal-verification-skill`.
 
 Based on pstack 0.15.51, commit `200f83121db39557df1aaed3bd11738d6b4f2eff`.
