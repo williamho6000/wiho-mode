@@ -48,7 +48,7 @@ Do this yourself with no subagents, except for a system release, which gets the 
 - **A tool.** Check every copy on this machine, from `scripts/inventory-infra.sh`, or the version given.
 - **A system release.** State which release you took the name to mean, since `ubuntu 26` can be 26.04 LTS or 26.10. Report the support end date, the current point release, its versions of the default tools, open CVEs with no fix yet, and known upgrade problems. If this machine or a Dockerfile in the repo runs it, compare with what is installed there.
 
-Then test and report as in steps 4 and 5, but keep the report under 20 lines: the answer first, then installed, latest, CVEs that apply, whether the latest solves them, whether our code reaches them, and the command to upgrade.
+Then test and report as in steps 4 and 5, but keep the report under 20 lines: the verdict line, the same table with a row for each installed version, and one line on whether our code reaches the vulnerable part.
 
 ### Scan a repo
 
@@ -83,7 +83,7 @@ Extensions run with the user's full access, so check them for malware as well as
 3. Search NVD for CVEs that name the extension, because some are never published in its repo. Compare the installed version with the affected range.
 4. Read the code at each lead. Big extensions are packed into one file, so leads there are often harmless. `REMOVED BY MICROSOFT` as malware is the most urgent finding: tell the user to uninstall it and treat every password and key on the machine as stolen.
 
-Report one table row for each extension that needs action or has a newer version: installed, newest, **security fix in the new version?**, and what to do. Give the rest as a count. A small unverified publisher or years without an update is a reason to consider removing it, not proof of a problem.
+Use the table in step 5, with a row for each extension that needs action or has a newer version. In the newest version column, also give the `Yes`, `None named`, or `Unknown` answer from point 2. Give the rest as a count. A small unverified publisher or years without an update is a reason to consider removing it, not proof of a problem.
 
 ## 2. Take the inventory yourself
 
@@ -130,14 +130,44 @@ Answer this for every finding. A newer version is not proof of a fix.
 
 **Reply:**
 
-Write for someone who wants to know what to do, not read CVEs. Use simple words and explain what an attacker could do in one sentence.
+Write for someone who wants to know "is it vulnerable or not, and what do I do". Use simple words. Every scan uses the same table, whatever the target.
 
-1. One line with the target, how many items were checked, and how many were not. Then the verdict: act today, act this week, or nothing urgent.
-2. **What to do**, at most seven actions, most urgent first. Group by the one upgrade that fixes them, so 60 CVEs in one tool is one row: action, installed and newest version, **solved in newest?** with the known CVE count before and after, risk of the upgrade, exact command. Never recommend an upgrade as a fix when that column is `Not solved` or `Unknown`. For a macOS tool in `/usr/bin`, the action is a macOS update, never a package upgrade.
-3. **Fix now** details, `CONFIRMED` only, remote code execution first, then worst first: package, what an attacker needs, installed, fixed version, newest version and whether it solves this, CVE, whether it is reachable, source link.
-4. **Known bugs** that affect the installed version.
-5. **Newer versions**: installed, latest, and whether the upgrade breaks anything. For `infra`, one row for every default tool, including those with no problem.
-6. **Not affected** and **Not verified**, one line each with the reason.
-7. Ask before changing anything. Offer only the low-risk upgrades as one group, and each risky one, such as a database or language runtime, on its own.
+1. **Verdict line.** The target, then act today, act this week, or nothing urgent. Then the counts: items checked, 🔴, 🟠, 🟢, and ⚪.
+2. **The table.** One row for each tool or package copy, sorted 🔴, 🟠, ⚪, 🟢.
 
-"No known CVE" is the strongest claim allowed. Never write "safe".
+| Tool | Vulnerable? | What could happen | Newest version, does it fix it? | What to do |
+| --- | --- | --- | --- | --- |
+| **OpenSSL 3.6.2** (Homebrew) | 🔴 Yes, high | A harmful signed file could crash a program or run code. [CVE-2026-45447](https://www.cve.org/CVERecord?id=CVE-2026-45447) | 3.5.10, fixes it. The lower number is correct, because 3.6 is no longer supported. | `brew upgrade openssl@3`. Medium risk, other tools use it. |
+| **Python 3.15.2** | ⚪ Not checked | Unknown | 3.15.3, unknown | Small update, low risk |
+| **sudo 1.9.17p2** | 🟢 No known hole found | Nothing known | Already newest | Nothing |
+
+The rows above are examples. Never copy their facts into a report.
+
+**Vulnerable?** takes one of these values and nothing vaguer:
+
+| Value | Use it when |
+| --- | --- |
+| 🔴 Yes, with critical, high, medium, or low | `CONFIRMED`. You opened the source and the installed version is in the affected range. Add "attackers use it now" when it is on the CISA list. |
+| 🔴 Yes, by version | The version is affected, but you found no way to reach the hole in this setup. Say so. |
+| 🟠 Maybe | `NOT VERIFIED`. Say what is missing, such as "one agent reported it, I did not confirm it" or "Apple may have patched it". |
+| 🟢 No known hole found | You checked the sources and found none that applies. Never write "safe". |
+| 🟢 Not affected | A hole exists but not for this system or setup. Say why. |
+| ⚪ Not checked | Nobody looked, or the lookup failed. Never show it as 🟢. |
+| Not installed | A default tool that is missing |
+
+Rules for the other columns:
+
+- **Tool:** name, version, and which copy, such as Homebrew, Apple, or Docker. Mark the copy the user runs by default. Give each copy its own row.
+- **What could happen:** one sentence on what an attacker needs and gets, then the worst CVE with its link and the total count, such as "and 67 more". Say whether it is running or open to the network.
+- **Newest version, does it fix it?** The version, then `fixes it`, `partly` with the count before and after, `does not fix it`, or `unknown`. Old and vulnerable are different things, so when a tool is only old or out of support, say that here and do not mark it 🔴 for that alone.
+- **What to do:** the exact command or the menu to open, then the upgrade risk. For a macOS tool in `/usr/bin`, it is a macOS update. Write "Nothing" when nothing is needed.
+
+Which rows to show: every 🔴 and 🟠, every default tool for `infra`, and everything with a newer version that fixes a security problem. Merge packages that one upgrade fixes into one row. Give the remaining 🟢 and ⚪ items as one line each with the count and the important names.
+
+3. **Do these first.** At most seven numbered steps from the table, most urgent first, one line each with the reason.
+4. **Other things found**, only when there are any: known bugs that lose data or give wrong results, malicious or removed packages, and tools out of support.
+5. Ask before changing anything. Offer only the low-risk upgrades as one group, and each risky one, such as a database or language runtime, on its own. Never offer an upgrade as a fix when the table says `does not fix it` or `unknown`.
+
+A scan changes nothing, so leave out the `PASS` / `FAIL` / `NOT TESTED` table and the list of principles. The Vulnerable? column already says what was not checked.
+
+Before sending, check that every tool you mention anywhere has a row, and that no agent finding was dropped without a reason.
